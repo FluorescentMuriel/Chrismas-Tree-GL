@@ -166,7 +166,7 @@ function form(){
  const ok=mk("button","Hang it ✨","pill pri"),no=mk("button","Cancel","pill");no.onclick=()=>$("m").classList.remove("on");
  ok.onclick=async()=>{const text=t.value.trim();if(!text){fe.textContent="Please write a wish first.";return}
   const w={name:n.value.trim()||"Anonymous",text,type:selT,color:selC,h:Math.random(),a:Math.random()*6.283,t:Date.now()},id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  try{await store.add(id,w)}catch(e){fe.textContent="Couldn’t save your ornament. Please try again.";return}
+  try{await store.add(id,w)}catch(e){fe.textContent="Couldn’t save: "+(e&&e.message?e.message:"please try again")+" ["+store.mode+"]";return}
   if(store.mode!=="claude"){wishes.push({id,...w});buildOrns()}
   $("m").classList.remove("on")};
  const row=mk("div",null,"opts mt");row.append(ok,no);
@@ -192,11 +192,11 @@ try{setWishes(JSON.parse(localStorage.getItem(LK)||"[]"))}catch(e){}
  try{const c=window.claude;if(c){db=await c.use("db");if(db){store={mode:"claude",add:(id,w)=>db.collection("wishes").doc(id).set(w)};
   db.collection("wishes").onSnapshot(s=>setWishes(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{});buildOrns();return}}}catch(e){db=null}
  if(CONFIG.firebaseUrl){const u=CONFIG.firebaseUrl.replace(/\/$/,"")+"/wishes";
-  store={mode:"firebase",add:async(id,w)=>{const r=await fetch(u+"/"+id+".json",{method:"PUT",body:JSON.stringify(w)});if(!r.ok)throw new Error("save failed")}};
+  store={mode:"firebase",add:async(id,w)=>{const r=await fetch(u+"/"+id+".json",{method:"PUT",body:JSON.stringify(w)});if(!r.ok)throw new Error("Firebase "+r.status+" "+(await r.text()).slice(0,80))}};
   const load=async()=>{try{const o=await(await fetch(u+".json")).json()||{};setWishes(Object.entries(o).map(([id,v])=>({id,...v})))}catch(e){}};
   load();setInterval(load,5000);return}
  if(CONFIG.api){try{const r0=await fetch(CONFIG.api,{cache:"no-store"}),t=r0.ok?await r0.json():null;
-  if(Array.isArray(t)){store={mode:"netlify",add:async(id,w)=>{const r1=await fetch(CONFIG.api,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(w)});if(!r1.ok)throw new Error("save failed")}};
+  if(Array.isArray(t)){store={mode:"netlify",add:async(id,w)=>{const r1=await fetch(CONFIG.api,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(w)});if(!r1.ok){let m="HTTP "+r1.status;try{m=(await r1.json()).error||m}catch(e){}throw new Error(m)}}};
    setWishes(t);setInterval(async()=>{try{const a=await(await fetch(CONFIG.api,{cache:"no-store"})).json();if(Array.isArray(a))setWishes(a)}catch(e){}},6000);return}}catch(e){}}
  buildOrns()})();
 </script>
