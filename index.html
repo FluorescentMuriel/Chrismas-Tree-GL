@@ -74,7 +74,7 @@ const $=id=>document.getElementById(id);
 /* ===== SETUP: paste your Firebase Realtime Database URL here so everyone shares one tree.
    Example: "https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app"
    Leave empty and ornaments are only saved on each visitor's own device. ===== */
-const CONFIG={firebaseUrl:""};
+const CONFIG={firebaseUrl:"",api:"/api/wishes"}; // api = Netlify function (used automatically when it exists)
 const R=y=>4.3*Math.pow(1-y/10,.95);
 const PAL=["#17c8ff","#0073ff","#ffffff","#ff5a6e","#ffd27a","#b27cff"];
 const KINDS=[["ball","Ball"],["gift","Gift"],["gem","Gem"],["spark","Spark"]];
@@ -194,7 +194,10 @@ try{setWishes(JSON.parse(localStorage.getItem(LK)||"[]"))}catch(e){}
  if(CONFIG.firebaseUrl){const u=CONFIG.firebaseUrl.replace(/\/$/,"")+"/wishes";
   store={mode:"firebase",add:async(id,w)=>{const r=await fetch(u+"/"+id+".json",{method:"PUT",body:JSON.stringify(w)});if(!r.ok)throw new Error("save failed")}};
   const load=async()=>{try{const o=await(await fetch(u+".json")).json()||{};setWishes(Object.entries(o).map(([id,v])=>({id,...v})))}catch(e){}};
-  load();setInterval(load,5000)}
+  load();setInterval(load,5000);return}
+ if(CONFIG.api){try{const r0=await fetch(CONFIG.api,{cache:"no-store"}),t=r0.ok?await r0.json():null;
+  if(Array.isArray(t)){store={mode:"netlify",add:async(id,w)=>{const r1=await fetch(CONFIG.api,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(w)});if(!r1.ok)throw new Error("save failed")}};
+   setWishes(t);setInterval(async()=>{try{const a=await(await fetch(CONFIG.api,{cache:"no-store"})).json();if(Array.isArray(a))setWishes(a)}catch(e){}},6000);return}}catch(e){}}
  buildOrns()})();
 </script>
 </body>
