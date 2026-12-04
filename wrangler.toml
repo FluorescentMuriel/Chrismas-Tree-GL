@@ -1,0 +1,13 @@
+name = "geelark-wishes"
+main = "worker.mjs"
+compatibility_date = "2026-12-02"
+workers_dev = true
+
+[vars]
+TREE_PAGE_ORIGIN = "https://YOUR-GITHUB-ACCOUNT.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "geelark-wishes"
+database_id = "PASTE-D1-DATABASE-ID"
+migrations_dir = "migrations"
